@@ -4,7 +4,8 @@ import { ChevronDown } from '@lucide/vue'
 import { STATUS_ICONS, STATUS_COLORS } from '@/features/book/composables/useBookStatus'
 import { readStatusLabel } from '@/features/book/lib/read-status-label'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { READ_STATUSES, type ReadStatus, type UserBookStatus } from '@bookorbit/types'
+import type { ReadStatus, UserBookStatus } from '@bookorbit/types'
+import { pickableReadStatuses } from '@/features/book/lib/read-status-options'
 
 const props = defineProps<{
   value: UserBookStatus | null
@@ -23,6 +24,7 @@ const isOpen = ref(false)
 const saving = ref(false)
 
 const currentStatus = computed<ReadStatus>(() => props.value?.status ?? 'unread')
+const readStatusOptions = computed(() => pickableReadStatuses([currentStatus.value]))
 const CurrentIcon = computed(() => STATUS_ICONS[currentStatus.value] as unknown)
 const currentColor = computed(() => STATUS_COLORS[currentStatus.value])
 const currentLabel = computed(() => readStatusLabel(currentStatus.value) ?? readStatusLabel('unread'))
@@ -74,7 +76,7 @@ function handleTab(e: KeyboardEvent) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" class="min-w-[140px]" :trap-focus="false" @keydown.tab.prevent="handleTab">
         <DropdownMenuItem
-          v-for="status in READ_STATUSES"
+          v-for="status in readStatusOptions"
           :key="status"
           class="gap-2 text-xs"
           :class="status === currentStatus ? 'text-primary font-medium' : ''"

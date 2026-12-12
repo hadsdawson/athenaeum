@@ -45,7 +45,10 @@ const ordinalById = computed(() => {
 const ordered = computed(() => [...props.attempts].sort((left, right) => compareReadingOrder(right, left)))
 
 const outcomeOptions = computed(() =>
-  READING_ATTEMPT_OUTCOMES.map((outcome) => ({ value: outcome, label: t(`book.detail.readingLog.attempts.outcome.${outcome}`) })),
+  READING_ATTEMPT_OUTCOMES.filter((outcome) => outcome !== 'skimmed' || draft.value.outcome === 'skimmed').map((outcome) => ({
+    value: outcome,
+    label: t(`book.detail.readingLog.attempts.outcome.${outcome}`),
+  })),
 )
 
 function outcomeLabel(attempt: ReadingAttempt): string {

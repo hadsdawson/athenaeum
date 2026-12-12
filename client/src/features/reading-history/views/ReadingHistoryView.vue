@@ -42,7 +42,7 @@ const listParams = computed<ReadingHistoryListParams>(() => ({
 const period = computed(() => ({ year: filters.year, quarter: filters.quarter }))
 
 const list = useReadingHistoryList(listParams)
-const { summary, refresh: refreshSummary } = useReadingHistorySummary(period)
+const { summary, loading: summaryLoading, error: summaryError, refresh: refreshSummary } = useReadingHistorySummary(period)
 const marks = useReadMarks()
 
 const openId = ref<number | null>(null)
@@ -71,6 +71,8 @@ const periodLabel = computed(() => {
 const selectedItem = computed(() => (filters.view === 'covers' && openId.value !== null ? list.findItem(openId.value) : null))
 const bookTitle = computed(() => (filters.bookId === null ? null : (list.itemAt(0)?.title ?? t('readingHistory.toolbar.oneBook'))))
 const outcomeCounts = computed(() => summary.value?.outcomes ?? null)
+// The summary skips libraries hidden from Stats, so only trust its zero for the whole period, once it has loaded.
+const hideSkimmed = computed(() => filters.bookId === null && !summaryLoading.value && !summaryError.value && summary.value?.outcomes.skimmed === 0)
 const filtered = computed(
   () => !!search.value.trim() || filters.bookId !== null || filters.quarter !== null || filters.outcomes.join(',') !== 'completed',
 )
@@ -295,6 +297,7 @@ function refreshHistory() {
           v-model:search="filters.search"
           :outcomes="filters.outcomes"
           :counts="outcomeCounts"
+          :hide-skimmed="hideSkimmed"
           :sort="filters.sort"
           :view="filters.view"
           :book-title="bookTitle"

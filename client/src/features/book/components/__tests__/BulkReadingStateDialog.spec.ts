@@ -29,6 +29,14 @@ describe('BulkReadingStateDialog', () => {
     vi.useRealTimers()
   })
 
+  it('does not offer Skimmed', () => {
+    const wrapper = mountDialog()
+    const values = wrapper.findAll<HTMLOptionElement>('#bulk-reading-status option').map((option) => option.element.value)
+
+    expect(values).toContain('read')
+    expect(values).not.toContain('skimmed')
+  })
+
   it('defaults completed books to an explicit undated finish', async () => {
     const wrapper = mountDialog()
     const checkboxes = wrapper.findAll<HTMLInputElement>('input[type="checkbox"]')

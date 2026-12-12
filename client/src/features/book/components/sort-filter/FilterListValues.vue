@@ -8,7 +8,6 @@ import {
   BOOK_FORMATS,
   PLAIN_EPUB_FILTER_FORMAT,
   READ_ALONG_FORMAT_PRIORITY,
-  READ_STATUSES,
   withReadAlongFormatPriority,
   type RuleField,
 } from '@bookorbit/types'
@@ -18,6 +17,7 @@ import { formatNumber } from '@/i18n/formatters'
 import { useCollections } from '@/features/collection/composables/useCollections'
 import { useLibraries } from '@/features/library/composables/useLibraries'
 import { fieldLabel, filterValueLabel } from '@/features/book/lib/filter-labels'
+import { pickableReadStatuses } from '@/features/book/lib/read-status-options'
 import { normalizeSearch } from './field-listbox'
 
 /**
@@ -75,7 +75,7 @@ const fixedOptions = computed<ValueOption[] | null>(() => {
     case 'authorGender':
       return AUTHOR_GENDERS.map((gender) => ({ value: gender, label: filterValueLabel('authorGender', gender) }))
     case 'readStatus':
-      return READ_STATUSES.map((status) => ({ value: status, label: filterValueLabel('readStatus', status) }))
+      return pickableReadStatuses(pinned.value).map((status) => ({ value: status, label: filterValueLabel('readStatus', status) }))
     case 'format':
       return FILTER_FORMATS.map((format) => ({
         value: format,

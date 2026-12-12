@@ -1,16 +1,18 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BookCheck, LayoutGrid, List, Search, X } from '@lucide/vue'
 import type { ReadingAttemptOutcome, ReadingHistorySort } from '@bookorbit/types'
 import { formatNumber } from '@/i18n/formatters'
 import type { ReadingHistoryView } from '../composables/useReadingHistoryFilters'
 
-defineProps<{
+const props = defineProps<{
   outcomes: ReadingAttemptOutcome[]
   counts: Record<ReadingAttemptOutcome, number> | null
   sort: ReadingHistorySort
   view: ReadingHistoryView
   bookTitle: string | null
+  hideSkimmed?: boolean
 }>()
 
 const search = defineModel<string>('search', { required: true })
@@ -29,6 +31,9 @@ const OUTCOMES: { value: ReadingAttemptOutcome; dot: string | null }[] = [
   { value: 'skimmed', dot: 'var(--pill-info)' },
   { value: 'abandoned', dot: 'var(--pill-warning)' },
 ]
+const visibleOutcomes = computed(() =>
+  OUTCOMES.filter((option) => option.value !== 'skimmed' || !props.hideSkimmed || props.outcomes.includes('skimmed')),
+)
 const TOGGLE =
   'inline-flex h-6 items-center gap-1 rounded-xs px-2 text-[11px] 2xl:gap-1.5 2xl:px-2.5 font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
@@ -91,7 +96,7 @@ function handleClearSearch() {
       :aria-label="t('readingHistory.toolbar.outcomes')"
     >
       <button
-        v-for="option in OUTCOMES"
+        v-for="option in visibleOutcomes"
         :key="option.value"
         type="button"
         :class="toggleClass(outcomes.includes(option.value))"

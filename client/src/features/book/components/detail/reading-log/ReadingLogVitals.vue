@@ -3,7 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, ChevronDown, Clock, Minus, Plus, TrendingDown, TrendingUp } from '@lucide/vue'
 import type { BookDetail, BookReadingSessionStats, ReadStatus, UserBookStatus } from '@bookorbit/types'
-import { isAudioFormat, READ_STATUSES } from '@bookorbit/types'
+import { pickableReadStatuses } from '@/features/book/lib/read-status-options'
+import { isAudioFormat } from '@bookorbit/types'
 import { bookFormatEntries, formatKeyName } from '@/features/book/lib/book-formats'
 import { api } from '@/lib/api'
 import { fetchBookProgress } from '@/lib/reading-progress'
@@ -59,6 +60,7 @@ function formatDuration(seconds: number): string {
 const todayDateInput = computed(() => dateToDateKey(new Date()))
 
 const localReadStatus = ref<ReadStatus | null>(props.book.readStatus?.status ?? null)
+const readStatusOptions = computed(() => pickableReadStatuses(localReadStatus.value ? [localReadStatus.value] : []))
 const savedDates = ref({ startedAt: '', finishedAt: '' })
 const draftDates = ref({ startedAt: '', finishedAt: '' })
 const activeDateField = ref<'startedAt' | 'finishedAt' | null>(null)
@@ -352,7 +354,7 @@ function handleAddSession() {
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            <DropdownMenuItem v-for="status in READ_STATUSES" :key="status" @click="handleSetReadStatus(status)">
+            <DropdownMenuItem v-for="status in readStatusOptions" :key="status" @click="handleSetReadStatus(status)">
               <component :is="STATUS_ICONS[status]" class="mr-2 size-4" :class="STATUS_COLORS[status]" />
               {{ readStatusLabel(status) }}
               <Check v-if="localReadStatus === status" class="ml-auto size-3 text-primary" />
