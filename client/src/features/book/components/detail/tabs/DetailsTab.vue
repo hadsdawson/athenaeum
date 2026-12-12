@@ -40,15 +40,8 @@ import { readStatusLabel } from '@/features/book/lib/read-status-label'
 import { getProviderColor, providerShortLabel } from '@/lib/provider-colors'
 import { useCoverVersions } from '@/features/book/composables/useCoverVersions'
 import { useBookCoverAspectRatio } from '@/features/book/composables/useBookCoverAspectRatio'
-import {
-  FORMAT_TO_GROUP,
-  getPrimaryBookFile,
-  Permission,
-  READER_OPENABLE_FORMATS,
-  READ_STATUSES,
-  isComicFormat,
-  showsFirstPublished,
-} from '@bookorbit/types'
+import { FORMAT_TO_GROUP, getPrimaryBookFile, Permission, READER_OPENABLE_FORMATS, isComicFormat, showsFirstPublished } from '@bookorbit/types'
+import { pickableReadStatuses } from '@/features/book/lib/read-status-options'
 import type {
   BookDetail,
   BookKoboState,
@@ -711,6 +704,7 @@ const addedDateInput = ref<HTMLInputElement | null>(null)
 const addedDateEditButton = ref<HTMLButtonElement | null>(null)
 
 const localReadStatus = ref<ReadStatus | null>(props.book.readStatus?.status ?? null)
+const readStatusOptions = computed(() => pickableReadStatuses(localReadStatus.value ? [localReadStatus.value] : []))
 const savedReadingDates = ref<{ startedAt: string; finishedAt: string }>({
   startedAt: readingDateToDateKey(props.book.readStatus?.startedAt, userTimeZone.value),
   finishedAt: readingDateToDateKey(props.book.readStatus?.finishedAt, userTimeZone.value),
@@ -1583,7 +1577,7 @@ watch(
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
-                <DropdownMenuItem v-for="status in READ_STATUSES" :key="status" @click="handleSetReadStatus(status)">
+                <DropdownMenuItem v-for="status in readStatusOptions" :key="status" @click="handleSetReadStatus(status)">
                   <component :is="STATUS_ICONS[status]" class="mr-2 size-4" :class="STATUS_COLORS[status]" />
                   {{ readStatusLabel(status) }}
                   <Check v-if="localReadStatus === status" class="ml-auto size-3 text-primary" />
@@ -1871,7 +1865,7 @@ watch(
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem v-for="status in READ_STATUSES" :key="status" @click="handleSetReadStatus(status)">
+              <DropdownMenuItem v-for="status in readStatusOptions" :key="status" @click="handleSetReadStatus(status)">
                 <component :is="STATUS_ICONS[status]" class="size-4 mr-2" :class="STATUS_COLORS[status]" />
                 {{ readStatusLabel(status) }}
                 <Check v-if="localReadStatus === status" class="size-3 ml-auto text-primary" />

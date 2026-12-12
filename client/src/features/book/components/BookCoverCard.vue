@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BookCard, BookFileRef, ConcreteBookMediaKind, CoverAspectRatio } from '@bookorbit/types'
-import { getBookMediaKind, getBookMediaProfile, isAudioFormat, READER_OPENABLE_FORMATS, READ_STATUSES } from '@bookorbit/types'
+import { pickableReadStatuses } from '@/features/book/lib/read-status-options'
+import { getBookMediaKind, getBookMediaProfile, isAudioFormat, READER_OPENABLE_FORMATS } from '@bookorbit/types'
 import BookCardFormatBadges from './BookCardFormatBadges.vue'
 import ExplicitCoverBadge from './ExplicitCoverBadge.vue'
 import BookCardHoverPanel, { type CardDockAction } from './BookCardHoverPanel.vue'
@@ -528,6 +529,7 @@ function handleExportAll() {
 const { setStatus } = useBookStatus()
 
 const localReadStatus = ref<ReadStatus | null>(props.book.readStatus?.status ?? null)
+const readStatusOptions = computed(() => pickableReadStatuses(localReadStatus.value ? [localReadStatus.value] : []))
 watch(
   () => props.book.readStatus?.status,
   (val) => {
@@ -905,7 +907,7 @@ const secondaryLabelLocation = computed(() => (props.selectionMode ? null : reso
                       {{ t('book.actions.setStatus') }}
                     </DropdownMenuSubTrigger>
                     <DropdownMenuSubContent>
-                      <DropdownMenuItem v-for="status in READ_STATUSES" :key="status" @click="handleSetStatus(status)">
+                      <DropdownMenuItem v-for="status in readStatusOptions" :key="status" @click="handleSetStatus(status)">
                         <component :is="STATUS_ICONS[status]" class="size-4 mr-2" :class="STATUS_COLORS[status]" />
                         {{ readStatusLabel(status) }}
                         <Check v-if="localReadStatus === status" class="size-3 ml-auto text-primary" />
@@ -1062,7 +1064,7 @@ const secondaryLabelLocation = computed(() => (props.selectionMode ? null : reso
                 {{ t('book.actions.setStatus') }}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
-                <DropdownMenuItem v-for="status in READ_STATUSES" :key="status" @click="handleSetStatus(status)">
+                <DropdownMenuItem v-for="status in readStatusOptions" :key="status" @click="handleSetStatus(status)">
                   <component :is="STATUS_ICONS[status]" class="size-4 mr-2" :class="STATUS_COLORS[status]" />
                   {{ readStatusLabel(status) }}
                   <Check v-if="localReadStatus === status" class="size-3 ml-auto text-primary" />

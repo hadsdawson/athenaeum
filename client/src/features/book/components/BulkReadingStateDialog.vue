@@ -2,7 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
-import { READ_STATUSES, type ReadStatus } from '@bookorbit/types'
+import type { ReadStatus } from '@bookorbit/types'
+import { pickableReadStatuses } from '@/features/book/lib/read-status-options'
 import { DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import type { BulkReadingStatePatch } from '@/features/book/composables/useBookStatus'
 import { readStatusLabel } from '@/features/book/lib/read-status-label'
@@ -21,6 +22,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const status = ref<ReadStatus>('read')
+const readStatusOptions = pickableReadStatuses()
 const startedAtEnabled = ref(false)
 const startedAtMode = ref<DateMode>('set')
 const startedAt = ref('')
@@ -120,7 +122,7 @@ watch(
               v-model="status"
               class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <option v-for="option in READ_STATUSES" :key="option" :value="option">{{ readStatusLabel(option) }}</option>
+              <option v-for="option in readStatusOptions" :key="option" :value="option">{{ readStatusLabel(option) }}</option>
             </select>
           </div>
 
