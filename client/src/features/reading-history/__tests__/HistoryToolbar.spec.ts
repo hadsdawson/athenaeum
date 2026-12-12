@@ -28,6 +28,10 @@ describe('HistoryToolbar', () => {
   })
 
   it('shows the Skimmed toggle while it is turned on', () => {
-    expect(outcomeButtons(['completed', 'skimmed'], null)).toHaveLength(3)
+    expect(outcomeButtons(['completed', 'skimmed'], { completed: 4, skimmed: 0, abandoned: 1 })).toHaveLength(3)
+  })
+
+  it('shows the Skimmed toggle while the counts are unknown', () => {
+    expect(outcomeButtons(['completed'], null)).toHaveLength(3)
   })
 })

@@ -31,7 +31,7 @@ const OUTCOMES: { value: ReadingAttemptOutcome; dot: string | null }[] = [
   { value: 'abandoned', dot: 'var(--pill-warning)' },
 ]
 const visibleOutcomes = computed(() =>
-  OUTCOMES.filter((option) => option.value !== 'skimmed' || props.outcomes.includes('skimmed') || (props.counts?.skimmed ?? 0) > 0),
+  OUTCOMES.filter((option) => option.value !== 'skimmed' || props.outcomes.includes('skimmed') || props.counts === null || props.counts.skimmed > 0),
 )
 const TOGGLE =
   'inline-flex h-6 items-center gap-1 rounded-xs px-2 text-[11px] 2xl:gap-1.5 2xl:px-2.5 font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
