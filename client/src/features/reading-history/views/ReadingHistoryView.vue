@@ -42,7 +42,7 @@ const listParams = computed<ReadingHistoryListParams>(() => ({
 const period = computed(() => ({ year: filters.year, quarter: filters.quarter }))
 
 const list = useReadingHistoryList(listParams)
-const { summary, refresh: refreshSummary } = useReadingHistorySummary(period)
+const { summary, error: summaryError, refresh: refreshSummary } = useReadingHistorySummary(period)
 const marks = useReadMarks()
 
 const openId = ref<number | null>(null)
@@ -70,7 +70,7 @@ const periodLabel = computed(() => {
 })
 const selectedItem = computed(() => (filters.view === 'covers' && openId.value !== null ? list.findItem(openId.value) : null))
 const bookTitle = computed(() => (filters.bookId === null ? null : (list.itemAt(0)?.title ?? t('readingHistory.toolbar.oneBook'))))
-const outcomeCounts = computed(() => summary.value?.outcomes ?? null)
+const outcomeCounts = computed(() => (summaryError.value ? null : (summary.value?.outcomes ?? null)))
 const filtered = computed(
   () => !!search.value.trim() || filters.bookId !== null || filters.quarter !== null || filters.outcomes.join(',') !== 'completed',
 )
